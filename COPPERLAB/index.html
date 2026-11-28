@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111713" />
+  <meta name="description" content="CopperLab — a hands-on circuit and PCB design workbench for ECE students." />
+  <title>CopperLab — Circuit Design Workbench</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="CopperLab home"><span class="brand-mark">C<span>+</span></span><span>COPPER<span class="brand-light">LAB</span><small>ENGINEERING WORKBENCH</small></span></a>
+    <div class="project-title"><span class="eyebrow">WORKSPACE / 01</span><strong id="projectName">Untitled circuit</strong><span class="save-state"><i></i> SAVED LOCALLY</span></div>
+    <div class="top-actions"><button class="icon-button" id="undoBtn" title="Undo" aria-label="Undo">↶</button><button class="icon-button" id="redoBtn" title="Redo" aria-label="Redo">↷</button><span class="divider"></span><button class="button button-quiet" id="importBtn">↥ <span>Import</span></button><button class="button button-outline" id="saveBtn">Save project</button><button class="button button-primary" id="exportBtn">Export project <span>↗</span></button><button class="button button-outline" id="exportSvgBtn" title="Download an SVG snapshot of the board">Board SVG</button></div>
+  </header>
+
+  <main class="app-shell">
+    <aside class="sidebar library-panel">
+      <div class="panel-heading"><div><span class="eyebrow">COMPONENTS</span><h1>Parts library</h1></div><button class="icon-button plus-button" id="customPartBtn" title="Create custom part">+</button></div>
+      <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search parts, boards…" /><kbd>/</kbd></label>
+      <div class="category-row" id="categories"></div>
+      <div class="library-scroll"><div class="parts-grid" id="partsGrid"></div><div class="library-note"><span class="note-icon">✳</span><div><strong>Your parts, your rules.</strong><p>Create a custom board or component with any number of pins.</p></div></div></div>
+      <button class="button button-outline button-full" id="customPartBtnBottom">＋ Create custom component</button>
+    </aside>
+
+    <section class="work-area">
+      <nav class="modebar"><div class="mode-tabs"><button class="mode-tab active" data-mode="board">▦ <span>PCB layout</span></button><button class="mode-tab" data-mode="schematic">⌁ <span>Schematic</span><em>BETA</em></button></div><div class="board-meta"><span class="live-dot"></span><span id="statusText">Ready to design</span><span class="meta-sep">/</span><span id="boardSizeLabel">100 × 70 mm</span></div><div class="mode-tools"><button id="wireBtn" class="tool-button" title="Connect pins (W)">⌁ <span>Wire</span></button><button id="rotateBtn" class="tool-button" title="Rotate selected part (R)">⟳ <span>Rotate</span></button><span class="divider"></span><button id="zoomOut" class="icon-button" title="Zoom out">−</button><span id="zoomLabel" class="zoom-label">100%</span><button id="zoomIn" class="icon-button" title="Zoom in">+</button><button id="fitBtn" class="icon-button" title="Fit board">⤢</button></div></nav>
+      <div class="canvas-wrap" id="canvasWrap"><div class="canvas-caption"><span class="eyebrow">TOP COPPER · 2 LAYERS</span><span class="canvas-caption-right"><span class="legend-dot green"></span> COMPONENTS <span class="legend-dot gold"></span> ROUTES</span></div><svg id="board" viewBox="0 0 1000 700" role="application" aria-label="Interactive PCB board design canvas"></svg><div class="empty-hint" id="emptyHint"><span>＋</span><strong>Start with a board</strong><p>Choose a component on the left, then click anywhere on the board to place it.</p></div><div class="canvas-footer"><span><kbd>Click</kbd> place · <kbd>Drag</kbd> move · <kbd>W</kbd> connect · <kbd>R</kbd> rotate · <kbd>Del</kbd> remove</span><span id="cursorCoords">X 0.0 · Y 0.0 mm</span></div></div>
+      <div class="bottom-dock"><div class="dock-tabs"><button class="dock-tab active" data-dock="insights">✦ Design insights <span class="count-pill" id="insightCount">2</span></button><button class="dock-tab" data-dock="nets">⌁ Net list <span class="count-pill" id="netCount">0</span></button><button class="dock-tab" data-dock="layers">▤ Layers <span class="count-pill">2</span></button></div><div class="dock-content" id="dockContent"></div></div>
+    </section>
+
+    <aside class="sidebar inspector-panel"><div class="panel-heading inspector-heading"><div><span class="eyebrow">DESIGN DETAILS</span><h2>Inspector</h2></div><button class="more-button" title="More options">···</button></div><div id="inspectorContent"></div><div class="inspector-bottom"><div class="fabrication-card"><div class="fab-head"><span class="fab-icon">◉</span><span class="eyebrow">FABRICATION CHECK</span><span class="fab-ready">● READY</span></div><p>Board is looking good. Run a design check before exporting your Gerbers.</p><button id="checkBtn" class="button button-outline button-full">Run design check <span>→</span></button></div><div class="help-line">Need a hand? <a href="#guide" id="guideLink">Open quick guide ↗</a></div></div></aside>
+  </main>
+  <input type="file" id="fileInput" accept="application/json,.json" hidden />
+  <dialog id="customDialog" class="modal"><form method="dialog" id="customForm"><div class="modal-top"><div><span class="eyebrow">PARTS LIBRARY</span><h2>Create a custom component</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div><p>Define any board, module, or circuit block. Add as many pins as your design needs.</p><label>Component name<input id="customName" required placeholder="e.g. STM32 custom module" /></label><div class="form-grid"><label>Category<select id="customCategory"><option>Microcontrollers</option><option>Microprocessors</option><option>Single-board computers</option><option>Power</option><option>Sensors</option><option>Passives</option><option>Connectors</option></select></label><label>Pin count<input id="customPinCount" type="number" value="8" min="1" max="200" /></label></div><label>Pin names <span class="field-hint">comma separated, optional</span><input id="customPins" placeholder="3V3, GND, GPIO0, GPIO1…" /></label><label>Footprint width <span class="field-hint">mm</span><input id="customWidth" type="number" value="22" min="5" max="90" /></label><div class="modal-actions"><button class="button button-quiet" value="cancel">Cancel</button><button class="button button-primary" id="createPartBtn" value="default">Create component ↗</button></div></form></dialog>
+  <dialog id="guideDialog" class="modal guide-modal"><form method="dialog"><div class="modal-top"><div><span class="eyebrow">COPPERLAB FIELD NOTES</span><h2>A quick start for your workbench</h2></div><button class="icon-button" value="cancel">×</button></div><ol><li><strong>Pick your platform.</strong> Search for Arduino, ESP32, Raspberry Pi, or a passive part.</li><li><strong>Place and arrange.</strong> Click a part, then click the board. Drag to reposition; use R to rotate it.</li><li><strong>Connect pins.</strong> Press W or click Wire. Select two pins to create a net.</li><li><strong>Make it yours.</strong> Add custom modules with any pin count. Double-click a component to rename it.</li><li><strong>Save the idea.</strong> Export a portable project file or a clean board SVG to share or print.</li></ol><p class="guide-note">CopperLab is an educational layout workbench. Always verify footprints, electrical rules, and manufacturing files in a production EDA tool before fabrication.</p><button class="button button-primary" value="cancel">Got it</button></form></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
